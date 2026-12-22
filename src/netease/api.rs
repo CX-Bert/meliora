@@ -243,7 +243,7 @@ impl NeteaseClient {
     /// `freeTrialInfo` trial clip for VIP songs.
     pub async fn song_url(&self, id: i64, level: &str) -> Result<NeteaseResponse, NeteaseError> {
         self.request(
-            Crypto::Eapi,
+            Crypto::Weapi,
             "/api/song/enhance/player/url/v1",
             json!({
                 "ids": format!("[{id}]"),
@@ -255,11 +255,11 @@ impl NeteaseClient {
     }
 
     /// Lyrics incl. word-level YRC. Mirrors `lyric_new.js`
-    /// (`/api/song/lyric/v1`, eapi): `lrc.lyric`, `tlyric.lyric`
+    /// (`/api/song/lyric/v1`, weapi to avoid -460 risk check): `lrc.lyric`, `tlyric.lyric`
     /// (translation), `yrc.lyric` (karaoke).
     pub async fn lyric_new(&self, id: i64) -> Result<NeteaseResponse, NeteaseError> {
         self.request(
-            Crypto::Eapi,
+            Crypto::Weapi,
             "/api/song/lyric/v1",
             json!({
                 "id": id,
@@ -276,7 +276,7 @@ impl NeteaseClient {
         .await
     }
 
-    /// Song search. Mirrors `cloudsearch.js` (`/api/cloudsearch/pc`, eapi);
+    /// Song search. Mirrors `cloudsearch.js` (`/api/cloudsearch/pc`, weapi to avoid -460 risk check);
     /// `type`: 1 songs, 10 albums, 100 artists, 1000 playlists.
     pub async fn cloudsearch(
         &self,
@@ -286,7 +286,7 @@ impl NeteaseClient {
         offset: i64,
     ) -> Result<NeteaseResponse, NeteaseError> {
         self.request(
-            Crypto::Eapi,
+            Crypto::Weapi,
             "/api/cloudsearch/pc",
             json!({
                 "s": keywords,
