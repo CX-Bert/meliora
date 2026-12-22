@@ -1,0 +1,51 @@
+name: Build Windows x64 (NetEase + KuGou)
+
+on:
+  push:
+    branches: [with-netease]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Drop machine-specific toolchain pin
+        shell: bash
+        run: rm -f rust-toolchain.toml
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install cmake
+        uses: lukka/get-cmake@latest
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-x64-netease
+
+      - name: Build release
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc --features kugou,netease
+
+      - name: Package Windows x64
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/x86_64-pc-windows-msvc/release/meliora.exe" "dist/meliora.exe"
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: meliora-windows-x64-netease
+          path: dist/meliora.exe
+          if-no-files-found: error
